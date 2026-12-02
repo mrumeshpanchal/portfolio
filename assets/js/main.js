@@ -1,229 +1,110 @@
-/**
-* Template Name: DevFolio - v4.7.1
-* Template URL: https://bootstrapmade.com/devfolio-bootstrap-portfolio-html-template/
-* Author: BootstrapMade.com
-* License: https://bootstrapmade.com/license/
-*/
-(function() {
-  "use strict";
+(() => {
+  'use strict';
+  const $ = (s, all) => (all ? [...document.querySelectorAll(s)] : document.querySelector(s));
 
-  /**
-   * Easy selector helper function
-   */
-  const select = (el, all = false) => {
-    el = el.trim()
-    if (all) {
-      return [...document.querySelectorAll(el)]
-    } else {
-      return document.querySelector(el)
-    }
+  // Gallery lightbox (GLightbox)
+  if (window.GLightbox) GLightbox({ selector: '.portfolio-lightbox' });
+
+  // Mobile menu
+  const btn = $('#menu-btn'), menu = $('#menu');
+  if (btn && menu) {
+    const set = (open) => { menu.classList.toggle('hidden', !open); btn.setAttribute('aria-expanded', open); };
+    btn.addEventListener('click', () => set(menu.classList.contains('hidden')));
+    $('#menu a', true).forEach((a) => a.addEventListener('click', () => set(false)));
   }
 
-  /**
-   * Easy event listener function
-   */
-  const on = (type, el, listener, all = false) => {
-    let selectEl = select(el, all)
-    if (selectEl) {
-      if (all) {
-        selectEl.forEach(e => e.addEventListener(type, listener))
-      } else {
-        selectEl.addEventListener(type, listener)
-      }
-    }
+  // Header shadow on scroll
+  const header = $('#header');
+  const toTop = $('#to-top');
+  const onScroll = () => {
+    header.classList.toggle('shadow-sm', window.scrollY > 10);
+    const show = window.scrollY > 400;
+    toTop.classList.toggle('opacity-0', !show);
+    toTop.classList.toggle('pointer-events-none', !show);
+    toTop.classList.toggle('translate-y-3', !show);
+  };
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Active nav link
+  const links = $('.nav-link[href^="#"]', true);
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.hash === '#' + e.target.id));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    $('main section[id]', true).forEach((s) => io.observe(s));
   }
 
-  /**
-   * Easy on scroll event listener 
-   */
-  const onscroll = (el, listener) => {
-    el.addEventListener('scroll', listener)
-  }
+  // Refer / share
+  const url = document.querySelector('link[rel=canonical]').href;
+  const msg = $('#refer-text');
+  const toast = (t) => { const n = $('#copy-status'); n.textContent = t; setTimeout(() => (n.textContent = ''), 2500); };
+  const copy = async (text) => { try { await navigator.clipboard.writeText(text); toast('Copied!'); } catch { toast('Copy failed - select the text and copy it manually.'); } };
+  $('#copy-link')?.addEventListener('click', () => copy(url));
+  $('#copy-msg')?.addEventListener('click', () => copy(msg.value));
+  $('#native-share')?.addEventListener('click', () => {
+    if (navigator.share) navigator.share({ title: document.title, text: msg.value, url }).catch(() => {});
+    else copy(msg.value);
+  });
+  $('#wa-share')?.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(msg.value));
+  $('#li-share')?.setAttribute('href', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url));
+  msg?.addEventListener('input', () => $('#wa-share').setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(msg.value)));
 
-  /**
-   * Navbar links active state on scroll
-   */
-  let navbarlinks = select('#navbar .scrollto', true)
-  const navbarlinksActive = () => {
-    let position = window.scrollY + 200
-    navbarlinks.forEach(navbarlink => {
-      if (!navbarlink.hash) return
-      let section = select(navbarlink.hash)
-      if (!section) return
-      if (position >= section.offsetTop && position <= (section.offsetTop + section.offsetHeight)) {
-        navbarlink.classList.add('active')
-      } else {
-        navbarlink.classList.remove('active')
-      }
-    })
-  }
-  window.addEventListener('load', navbarlinksActive)
-  onscroll(document, navbarlinksActive)
-
-  /**
-   * Scrolls to an element with header offset
-   */
-  const scrollto = (el) => {
-    let header = select('#header')
-    let offset = header.offsetHeight
-
-    if (!header.classList.contains('header-scrolled')) {
-      offset -= 16
-    }
-
-    let elementPos = select(el).offsetTop
-    window.scrollTo({
-      top: elementPos - offset,
-      behavior: 'smooth'
-    })
-  }
-
-  /**
-   * Toggle .header-scrolled class to #header when page is scrolled
-   */
-  let selectHeader = select('#header')
-  if (selectHeader) {
-    const headerScrolled = () => {
-      if (window.scrollY > 100) {
-        selectHeader.classList.add('header-scrolled')
-      } else {
-        selectHeader.classList.remove('header-scrolled')
-      }
-    }
-    window.addEventListener('load', headerScrolled)
-    onscroll(document, headerScrolled)
-  }
-
-  /**
-   * Back to top button
-   */
-  let backtotop = select('.back-to-top')
-  if (backtotop) {
-    const toggleBacktotop = () => {
-      if (window.scrollY > 100) {
-        backtotop.classList.add('active')
-      } else {
-        backtotop.classList.remove('active')
-      }
-    }
-    window.addEventListener('load', toggleBacktotop)
-    onscroll(document, toggleBacktotop)
-  }
-
-  /**
-   * Mobile nav toggle
-   */
-  on('click', '.mobile-nav-toggle', function(e) {
-    select('#navbar').classList.toggle('navbar-mobile')
-    this.classList.toggle('bi-list')
-    this.classList.toggle('bi-x')
-  })
-
-  /**
-   * Mobile nav dropdowns activate
-   */
-  on('click', '.navbar .dropdown > a', function(e) {
-    if (select('#navbar').classList.contains('navbar-mobile')) {
-      e.preventDefault()
-      this.nextElementSibling.classList.toggle('dropdown-active')
-    }
-  }, true)
-
-  /**
-   * Scrool with ofset on links with a class name .scrollto
-   */
-  on('click', '.scrollto', function(e) {
-    if (select(this.hash)) {
-      e.preventDefault()
-
-      let navbar = select('#navbar')
-      if (navbar.classList.contains('navbar-mobile')) {
-        navbar.classList.remove('navbar-mobile')
-        let navbarToggle = select('.mobile-nav-toggle')
-        navbarToggle.classList.toggle('bi-list')
-        navbarToggle.classList.toggle('bi-x')
-      }
-      scrollto(this.hash)
-    }
-  }, true)
-
-  /**
-   * Scroll with ofset on page load with hash links in the url
-   */
-  window.addEventListener('load', () => {
-    if (window.location.hash) {
-      if (select(window.location.hash)) {
-        scrollto(window.location.hash)
-      }
-    }
+  // Contact form -> opens the visitor's email app with the message filled in
+  $('#contact-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const body = `${f.get('message')}\n\n- ${f.get('name')} (${f.get('email')})`;
+    location.href = `mailto:${e.target.dataset.to}?subject=${encodeURIComponent('Project enquiry from ' + f.get('name'))}&body=${encodeURIComponent(body)}`;
   });
 
-  /**
-   * Intro type effect
-   */
-  const typed = select('.typed')
-  if (typed) {
-    let typed_strings = typed.getAttribute('data-typed-items')
-    typed_strings = typed_strings.split(',')
-    new Typed('.typed', {
-      strings: typed_strings,
-      loop: true,
-      typeSpeed: 100,
-      backSpeed: 50,
-      backDelay: 2000
+  // Timeline: line fills as you scroll, dots light up
+  const tl = $('#timeline'), fill = $('#tl-progress'), items = $('.tl-item', true);
+  if (tl) {
+    const upd = () => {
+      const r = tl.getBoundingClientRect(), mid = innerHeight * 0.6;
+      fill.style.height = Math.max(0, Math.min(r.height, mid - r.top)) + 'px';
+      items.forEach((it) => it.classList.toggle('on', it.getBoundingClientRect().top < mid));
+    };
+    upd(); window.addEventListener('scroll', upd, { passive: true });
+  }
+
+  // Reviews slider
+  const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rv = $('#rv-track');
+  if (rv) {
+    const slides = [...rv.children], dots = $('#rv-dots');
+    const step = () => slides[0].offsetWidth + 20;
+    const per = () => Math.max(1, Math.round(rv.clientWidth / step()));
+    const pages = () => Math.max(1, slides.length - per() + 1);
+    const cur = () => Math.min(Math.round(rv.scrollLeft / step()), pages() - 1);
+    const go = (i) => rv.scrollTo({ left: i * step(), behavior: calmMotion ? 'auto' : 'smooth' });
+    const mark = () => [...dots.children].forEach((b, i) => {
+      const on = i === cur();
+      b.classList.toggle('w-7', on); b.classList.toggle('bg-brand', on);
+      b.classList.toggle('w-2.5', !on); b.classList.toggle('bg-ink/25', !on);
     });
-  }
-
-  /**
-   * Initiate portfolio lightbox 
-   */
-  const portfolioLightbox = GLightbox({
-    selector: '.portfolio-lightbox'
-  });
-
-  /**
-   * Testimonials slider
-   */
-  new Swiper('.testimonials-slider', {
-    speed: 600,
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false
-    },
-    slidesPerView: 'auto',
-    pagination: {
-      el: '.swiper-pagination',
-      type: 'bullets',
-      clickable: true
+    const build = () => {
+      dots.innerHTML = '';
+      for (let i = 0; i < pages(); i++) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'h-2.5 rounded-full transition-all'; b.setAttribute('aria-label', 'Go to review ' + (i + 1));
+        b.addEventListener('click', () => go(i)); dots.appendChild(b);
+      }
+      mark();
+    };
+    const next = () => go(cur() >= pages() - 1 ? 0 : cur() + 1);
+    $('#rv-next').addEventListener('click', next);
+    $('#rv-prev').addEventListener('click', () => go(cur() <= 0 ? pages() - 1 : cur() - 1));
+    rv.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') go(Math.max(0, cur() - 1)); });
+    rv.addEventListener('scroll', mark, { passive: true });
+    addEventListener('resize', build); build();
+    if (!calmMotion) {
+      let t = setInterval(next, 6000);
+      const box = rv.parentElement, stop = () => clearInterval(t), start = () => { stop(); t = setInterval(next, 6000); };
+      ['mouseenter', 'focusin', 'touchstart'].forEach((ev) => box.addEventListener(ev, stop, { passive: true }));
+      ['mouseleave', 'focusout'].forEach((ev) => box.addEventListener(ev, start));
     }
-  });
-
-  /**
-   * Portfolio details slider
-   */
-  new Swiper('.portfolio-details-slider', {
-    speed: 400,
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false
-    },
-    pagination: {
-      el: '.swiper-pagination',
-      type: 'bullets',
-      clickable: true
-    }
-  });
-
-  /**
-   * Preloader
-   */
-  let preloader = select('#preloader');
-  if (preloader) {
-    window.addEventListener('load', () => {
-      preloader.remove()
-    });
   }
-
-})()
+})();

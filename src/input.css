@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: 'Bricolage Grotesque Variable'; font-weight: 200 800; font-display: swap;
+  src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Figtree Variable'; font-weight: 300 900; font-display: swap;
+  src: url('../fonts/figtree-latin-wght-normal.woff2') format('woff2-variations'); }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-paper font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
+  .btn-ghost { @apply border border-ink/20 bg-soft text-ink hover:border-brand hover:text-brand; }
+  .chip { @apply rounded-md bg-brand-soft px-2 py-1 text-xs font-medium text-brand-dark; }
+  .section { @apply mx-auto max-w-6xl px-5 py-20 sm:py-24; }
+  .ico { @apply h-5 w-5 shrink-0 fill-none stroke-current; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-link { @apply rounded-md px-3 py-2 text-sm font-medium text-ink/70 hover:text-brand; }
+  .nav-link.active { @apply text-brand; }
+  .field { @apply w-full rounded-lg border border-ink/15 bg-soft px-4 py-3 text-sm focus:border-brand focus:outline-none; }
+
+  /* Hero: three live client sites cross-fade in the browser frame */
+  .slide { @apply absolute inset-0 h-full w-full object-cover object-top opacity-0; animation: fade 12s infinite; }
+  .slide:nth-child(2) { animation-delay: 4s; }
+  .slide:nth-child(3) { animation-delay: 8s; }
+}
+@keyframes fade { 0%,3% {opacity:0} 8%,30% {opacity:1} 36%,100% {opacity:0} }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .slide { animation: none; }
+  .slide:first-child { opacity: 1; }
+}
+
+/* Journey timeline */
+.tl-dot{position:absolute;left:-39px;top:1.9rem;width:12px;height:12px;border-radius:9999px;background:#E7E4DE;border:2px solid #B5B0A6;transition:all .4s}
+.tl-item.on .tl-dot{background:#0047AB;border-color:#0047AB;box-shadow:0 0 0 6px rgba(0,71,171,.2)}
+
+.circle-btn { @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 bg-soft text-ink transition-colors hover:border-brand hover:bg-brand hover:text-white; }
